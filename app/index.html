@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1A235E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Portefolio — Suivi Financier (MAD)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="is-locked">
+  <!-- ========================================================
+       ÉCRAN DE VERROUILLAGE / CONNEXION (Login + Empreinte)
+       ======================================================== -->
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <button type="button" class="auth-prefs-btn" id="btnAuthPrefs" aria-label="Paramètres (Langue et Thème)" title="Langue & Thème">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="auth-logo">
+          <img src="assets/logo.jpg" alt="Logo Portefolio" class="logo-img" />
+        </div>
+        <h1 class="auth-app-name">Portefolio</h1>
+        <p class="auth-subtitle" id="authHeading" data-i18n="authSubtitleLogin">Espace financier sécurisé · Hors ligne</p>
+      </div>
+
+      <!-- Mode par défaut : Connexion -->
+      <form class="auth-card" id="loginForm" novalidate>
+        <div class="auth-card-head">
+          <h2 data-i18n="loginTitle">Connexion</h2>
+          <p id="loginWelcome" data-i18n="loginWelcomeNew">Identifiez-vous pour accéder à votre espace.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="loginUser" data-i18n="labelUsername">Identifiant</label>
+          <input type="text" id="loginUser" name="username" autocomplete="username" data-i18n-placeholder="phUsername" placeholder="Votre identifiant" required />
+        </div>
+
+        <div class="field-group">
+          <label for="loginPass" data-i18n="labelPassword">Mot de passe</label>
+          <div class="input-password-wrap">
+            <input type="password" id="loginPass" name="password" autocomplete="current-password" data-i18n-placeholder="phPassword" placeholder="Votre mot de passe" required />
+            <button type="button" class="eye-btn" data-toggle-pass="loginPass" aria-label="Afficher le mot de passe">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-error" id="loginError" role="alert" hidden></div>
+
+        <button type="submit" class="btn-primary btn-full" data-i18n="btnLogin">Se connecter</button>
+
+        <div class="auth-bio-section" id="loginBioSection">
+          <div class="auth-or"><span data-i18n="orDivider">ou</span></div>
+          <button type="button" class="btn-bio btn-full" id="btnBiometricUnlock">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>
+              <path d="M5 19.5C5.5 18 6 15 6 12c0-3.5 2.5-6 6-6 2.5 0 4.5 1.5 5.5 3.5"/>
+              <path d="M12 10a2 2 0 0 0-2 2c0 2.5-.5 5-2 7.5"/>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+              <path d="M20 12c0 1.5 0 3.5-.5 5"/>
+            </svg>
+            <span id="btnBioText" data-i18n="btnBioUnlock">Déverrouiller par empreinte</span>
+          </button>
+          <p class="bio-status-note" id="loginBioNote"></p>
+        </div>
+
+        <div class="auth-switch-bar">
+          <span data-i18n="newUserPrompt">Nouvel utilisateur ?</span>
+          <button type="button" class="auth-switch-btn" id="btnGoRegister" data-i18n="btnGoRegister">Créer un compte</button>
+        </div>
+      </form>
+
+      <!-- Mode création d'un nouveau compte -->
+      <form class="auth-card" id="setupForm" novalidate hidden>
+        <div class="auth-card-head">
+          <h2 data-i18n="registerTitle">Créer un compte</h2>
+          <p data-i18n="registerSubtitle">Chaque utilisateur dispose de son espace personnel protégé sur cet appareil.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="setupFullName" data-i18n="labelFullName">Nom et prénom</label>
+          <input type="text" id="setupFullName" name="fullName" autocomplete="name" data-i18n-placeholder="phFullName" placeholder="Ex : Amine Benali" required />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="setupUser" data-i18n="labelUsername">Identifiant</label>
+            <input type="text" id="setupUser" name="username" autocomplete="username" data-i18n-placeholder="phNewUsername" placeholder="Ex : amine" required />
+          </div>
+          <div class="field-group">
+            <label for="setupCurrency" data-i18n="labelCurrency">Devise</label>
+            <select id="setupCurrency" class="field-select">
+              <option value="MAD" selected>MAD (DH)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CAD">CAD ($)</option>
+              <option value="CHF">CHF</option>
+              <option value="TND">TND</option>
+              <option value="DZD">DZD</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="setupEmail" data-i18n="labelEmail">Adresse e-mail</label>
+          <input type="email" id="setupEmail" name="email" autocomplete="email" data-i18n-placeholder="phEmail" placeholder="Ex : amine@exemple.com" required />
+        </div>
+
+        <div class="field-group">
+          <label for="setupReportFreq" data-i18n="labelReportFreq">Rapport financier bref par e-mail</label>
+          <select id="setupReportFreq" class="field-select">
+            <option value="weekly" data-i18n="freqWeeklyLong">Chaque semaine (Hebdomadaire)</option>
+            <option value="monthly" selected data-i18n="freqMonthlyLong">Chaque mois (Mensuel)</option>
+            <option value="quarterly" data-i18n="freqQuarterlyLong">Chaque trimestre (Trimestriel)</option>
+            <option value="none" data-i18n="freqNoneLong">Ne pas recevoir de rapport</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="setupPass" data-i18n="labelPassword">Mot de passe</label>
+          <div class="input-password-wrap">
+            <input type="password" id="setupPass" name="password" autocomplete="new-password" data-i18n-placeholder="phNewPassword" placeholder="Minimum 4 caractères" required />
+            <button type="button" class="eye-btn" data-toggle-pass="setupPass" aria-label="Afficher le mot de passe">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="setupPassConfirm" data-i18n="labelConfirmPassword">Confirmer le mot de passe</label>
+          <div class="input-password-wrap">
+            <input type="password" id="setupPassConfirm" name="confirmPassword" autocomplete="new-password" data-i18n-placeholder="phConfirmPassword" placeholder="Répétez le mot de passe" required />
+            <button type="button" class="eye-btn" data-toggle-pass="setupPassConfirm" aria-label="Afficher la confirmation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="bio-opt-row" id="setupBioRow">
+          <input type="checkbox" id="setupEnableBio" />
+          <span class="bio-opt-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>
+              <path d="M5 19.5C5.5 18 6 15 6 12c0-3.5 2.5-6 6-6 2.5 0 4.5 1.5 5.5 3.5"/>
+              <path d="M12 10a2 2 0 0 0-2 2c0 2.5-.5 5-2 7.5"/>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+              <path d="M12 10a2 2 0 0 1 2 2"/>
+              <path d="M20 12c0 1.5 0 3.5-.5 5"/>
+            </svg>
+          </span>
+          <span class="bio-opt-text">
+            <strong data-i18n="enableBioTitle">Activer l'empreinte digitale</strong>
+            <small id="setupBioHint" data-i18n="enableBioHint">Utiliser l'empreinte enregistrée sur ce téléphone</small>
+          </span>
+        </label>
+
+        <div class="auth-error" id="setupError" role="alert" hidden></div>
+
+        <button type="submit" class="btn-primary btn-full" data-i18n="btnCreateAccount">Créer le compte et entrer</button>
+
+        <div class="auth-switch-bar">
+          <span data-i18n="hasAccountPrompt">Déjà un compte ?</span>
+          <button type="button" class="auth-switch-btn" id="btnGoLogin" data-i18n="btnGoLogin">Se connecter</button>
+        </div>
+      </form>
+
+      <p class="auth-footer-note" data-i18n="authFooter">
+        🔒 Chiffrement local · Vos identifiants restent sur votre appareil.
+      </p>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet : Paramètres rapides (Langue & Thème) accessible dès l'accueil -->
+  <div class="sheet-backdrop sheet-backdrop-top" id="prefsSheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="prefsSheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="prefsSheetTitle" data-i18n="prefsTitle">Paramètres</h2>
+          <p class="panel-subtitle" data-i18n="prefsSubtitle">Langue et apparence de l'application</p>
+        </div>
+        <button class="icon-btn-sm" id="closePrefsSheet" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="pref-block">
+        <span class="pref-label" data-i18n="labelTheme">Thème d'affichage</span>
+        <div class="choice-pills-2">
+          <button type="button" class="choice-pill active" data-theme-choice="light" data-i18n="themeLight">☀️ Clair</button>
+          <button type="button" class="choice-pill" data-theme-choice="dark" data-i18n="themeDark">🌙 Sombre</button>
+        </div>
+      </div>
+
+      <div class="pref-block">
+        <span class="pref-label" data-i18n="labelLanguage">Langue de l'application</span>
+        <select class="field-select" data-lang-select aria-label="Choisir la langue"></select>
+        <button type="button" class="link-btn-xs align-start" id="btnToggleLangPacks" data-i18n="btnMoreLangs">+ Télécharger d'autres langues</button>
+        <div class="lang-packs-drawer" id="langPacksDrawer" hidden>
+          <div class="lang-packs-head">
+            <strong data-i18n="langPackTitle">Modules de langue hors ligne</strong>
+            <label class="link-btn-xs import-lang-label">
+              <span data-i18n="btnImportLang">Importer un module (.json)</span>
+              <input type="file" id="importLangFile" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <ul class="lang-pack-list" id="langPackList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       APPLICATION PRINCIPALE PORTFOLIO
+       ======================================================== -->
+  <div class="app-shell" id="appShell" aria-hidden="true">
+    <!-- Top App Bar -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="assets/logo.jpg" alt="Logo Portefolio" class="logo-img" />
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title" id="headerUserTitle">Utilisateur <span class="brand-currency">(MAD)</span></h1>
+            <p class="brand-subtitle brand-date" id="headerTodayDate">—</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btnLockApp" aria-label="Verrouiller l'application" title="Verrouiller Portefolio">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnSettings" aria-label="Sécurité et paramètres" title="Sécurité & Paramètres">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Period Selector -->
+      <div class="period-bar" role="group" aria-label="Sélection de la période">
+        <button class="period-nav" id="prevMonth" aria-label="Mois précédent">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="period-center">
+          <span class="period-label" id="periodLabel">Novembre 2026</span>
+          <button class="period-scope-pill" id="toggleScope" title="Basculer Mois / Année">Vue Mois</button>
+        </div>
+        <button class="period-nav" id="nextMonth" aria-label="Mois suivant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main" id="appMain">
+      <!-- TAB 1: ACCUEIL / TABLEAU DE BORD -->
+      <section class="tab-view active" id="view-dashboard" aria-label="Tableau de bord">
+        <!-- Bandeau discret si un rapport périodique est prêt -->
+        <div class="report-banner" id="reportDueBanner" hidden>
+          <div class="report-banner-text">
+            <strong data-i18n="reportBannerTitle">Votre rapport bref est prêt</strong>
+            <small id="reportBannerSub">Statut mensuel prêt à envoyer</small>
+          </div>
+          <button type="button" class="btn-banner" id="btnOpenDueReport" data-i18n="reportBannerBtn">Voir</button>
+        </div>
+
+        <!-- Hero Balance Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-eyebrow" data-i18n="heroBalanceLabel">Solde fin de période (réel)</span>
+            <span class="status-chip chip-preview" id="heroUserBadge">Hors ligne</span>
+          </div>
+          <div class="hero-amount" id="kpiBalance">0 <span class="currency">MAD</span></div>
+
+          <div class="hero-progress-wrap">
+            <div class="hero-progress-head">
+              <span data-i18n="budgetConsumed">Revenus consommés</span>
+              <strong id="kpiBudgetPct">0 %</strong>
+            </div>
+            <div class="hero-progress-track">
+              <div class="hero-progress-fill" id="kpiBudgetBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hero-subrow">
+            <div class="hero-subitem">
+              <span class="sub-label" data-i18n="heroForecastLabel">Solde prévisionnel</span>
+              <span class="sub-val" id="kpiForecastBalance">0 MAD</span>
+            </div>
+            <div class="hero-divider"></div>
+            <div class="hero-subitem">
+              <span class="sub-label" data-i18n="heroSavingsLabel">Épargne période</span>
+              <span class="sub-val positive" id="kpiPeriodSavings">+0 MAD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Grid (2x2) -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-badge badge-charges" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+              </span>
+              <span class="kpi-title" data-i18n="kpiCharges">Charges période</span>
+            </div>
+            <div class="kpi-value" id="kpiTotalCharges">0 <small>MAD</small></div>
+            <div class="kpi-meta" id="kpiChargesSplit">Fixes 0 · Var. 0</div>
+          </article>
+
+          <article class="kpi-card kpi-alert">
+            <div class="kpi-head">
+              <span class="kpi-badge badge-due" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <span class="kpi-title" data-i18n="kpiRemaining">Reste à payer</span>
+            </div>
+            <div class="kpi-value text-danger" id="kpiRemainingDue">0 <small>MAD</small></div>
+            <div class="kpi-meta" id="kpiRemainingMeta">Aucune charge en attente</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-badge badge-income" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </span>
+              <span class="kpi-title" data-i18n="kpiIncome">Revenus période</span>
+            </div>
+            <div class="kpi-value text-success" id="kpiIncome">0 <small>MAD</small></div>
+            <div class="kpi-meta" id="kpiIncomeMeta">Encaissés : 0 MAD</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-badge badge-debt" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+              </span>
+              <span class="kpi-title" data-i18n="kpiDebt">Taux endettement</span>
+            </div>
+            <div class="kpi-value" id="kpiDebtRatio">0 <small>%</small></div>
+            <div class="kpi-meta" id="kpiDebtMeta">Seuil sain &lt; 33 %</div>
+          </article>
+        </div>
+
+        <!-- Breakdown Donut Chart Card -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="chartTitle">Répartition des charges</h2>
+              <p class="panel-subtitle" data-i18n="chartSubtitle">Fixes vs Variables & top 5 postes</p>
+            </div>
+            <div class="segmented-mini" role="tablist" aria-label="Mode du graphique">
+              <button class="seg-btn active" data-chart-mode="category" role="tab" aria-selected="true" data-i18n="tabCategories">Catégories</button>
+              <button class="seg-btn" data-chart-mode="poste" role="tab" aria-selected="false" data-i18n="tabPostes">Postes</button>
+            </div>
+          </div>
+
+          <div class="donut-layout">
+            <div class="donut-wrap" id="donutChartWrap" aria-label="Graphique de répartition"></div>
+            <ul class="donut-legend" id="donutLegend"></ul>
+          </div>
+        </section>
+
+        <!-- Monthly Balance Trend Chart (fidèle à finance.xlsx : Soldes fin de mois) -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="trendTitle">Évolution du solde</h2>
+              <p class="panel-subtitle" id="trendSubtitle">Soldes fin de mois · 2026</p>
+            </div>
+          </div>
+          <div class="trend-chart-wrap" id="trendChartWrap" aria-label="Courbe des soldes fin de mois"></div>
+        </section>
+
+        <!-- Upcoming / Unpaid Charges Quick Section -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="dueTitle">À payer sur la période</h2>
+              <p class="panel-subtitle" data-i18n="dueSubtitle">Tapez « Payer » pour valider un règlement</p>
+            </div>
+            <button class="link-btn" data-go-tab="history" data-i18n="btnSeeAll">Tout voir</button>
+          </div>
+          <ul class="tx-list" id="dueList"></ul>
+        </section>
+      </section>
+
+      <!-- TAB 2: HISTORIQUE & FILTRES (ÉTAPE 3) -->
+      <section class="tab-view" id="view-history" aria-label="Historique des dépenses">
+        <div class="panel-card history-filters-card">
+          <div class="panel-header history-head">
+            <div>
+              <h2 class="panel-title" data-i18n="historyTitle">Historique & Filtres</h2>
+              <p class="panel-subtitle" id="historyPeriodNote">Novembre 2026</p>
+            </div>
+            <button type="button" class="period-scope-btn" id="btnHistoryAllDates" data-i18n="histScopePeriod">Période active</button>
+          </div>
+
+          <!-- Recherche instantanée -->
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="historySearch" data-i18n-placeholder="phSearchHistory" placeholder="Rechercher poste, libellé ou montant..." aria-label="Rechercher dans l'historique" />
+            <button type="button" class="search-clear" id="btnClearSearch" hidden aria-label="Effacer la recherche">✕</button>
+          </div>
+
+          <!-- Pilules Catégorie -->
+          <div class="filter-pills" id="historyCatPills" role="tablist" aria-label="Filtrer par catégorie">
+            <button type="button" class="filter-pill active" data-hcat="all" data-i18n="filterAll">Tous</button>
+            <button type="button" class="filter-pill" data-hcat="Dépenses fixes" data-i18n="catFixedShort">Fixes</button>
+            <button type="button" class="filter-pill" data-hcat="Dépenses variables" data-i18n="catVariableShort">Variables</button>
+            <button type="button" class="filter-pill" data-hcat="Revenus" data-i18n="catIncomeShort">Revenus</button>
+          </div>
+
+          <!-- Filtres Poste + Statut -->
+          <div class="field-row-2 history-selects">
+            <select id="historyPosteFilter" class="field-select field-select-sm" aria-label="Filtrer par poste">
+              <option value="all" data-i18n="allPostes">Tous les postes</option>
+            </select>
+            <select id="historyStatusFilter" class="field-select field-select-sm" aria-label="Filtrer par statut">
+              <option value="all" data-i18n="allStatuses">Tous statuts</option>
+              <option value="paye" data-i18n="statusPaidShort">Payé / Encaissé</option>
+              <option value="a_payer" data-i18n="statusDueShort">À payer / En attente</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Synthèse des résultats filtrés -->
+        <div class="history-summary-bar" id="historySummaryBar">
+          <span class="hist-count" id="historyCountLabel">0 opération</span>
+          <div class="hist-totals">
+            <span class="text-success" id="historySumIn">+0</span>
+            <span class="hist-sep">·</span>
+            <span class="text-danger" id="historySumOut">-0</span>
+          </div>
+        </div>
+
+        <!-- Liste des opérations -->
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+
+      <!-- TAB 3: POSTES / CATÉGORIES PERSONNALISABLES (ÉTAPE 2) -->
+      <section class="tab-view" id="view-categories" aria-label="Gestion des postes et types de charges">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="postesTitle">Mes types de charges & revenus</h2>
+              <p class="panel-subtitle" data-i18n="postesSubtitle">Ajoutez, renommez ou supprimez librement vos postes</p>
+            </div>
+            <button type="button" class="link-btn" id="btnResetCategories" data-i18n="btnDefault">Par défaut</button>
+          </div>
+
+          <div class="cat-tabs" role="tablist" aria-label="Famille de postes">
+            <button type="button" class="cat-tab active" data-cat-tab="Dépenses fixes" role="tab" aria-selected="true">
+              <span data-i18n="catFixedShort">Fixes</span> <span class="cat-count" id="countFixed">0</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat-tab="Dépenses variables" role="tab" aria-selected="false">
+              <span data-i18n="catVariableShort">Variables</span> <span class="cat-count" id="countVariable">0</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat-tab="Revenus" role="tab" aria-selected="false">
+              <span data-i18n="catIncomeShort">Revenus</span> <span class="cat-count" id="countIncome">0</span>
+            </button>
+          </div>
+
+          <form class="inline-add-form" id="addPosteForm" novalidate>
+            <input type="text" id="newPosteInput" data-i18n-placeholder="phNewPoste" placeholder="Ex : Salle de sport, Scolarité..." aria-label="Nom du nouveau poste" required />
+            <button type="submit" class="btn-add-inline" data-i18n="btnAddInline">+ Ajouter</button>
+          </form>
+
+          <ul class="poste-list" id="posteList"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 4: OBJECTIFS (TARGETS), DETTES & EXCEL/CSV (ÉTAPE 4) -->
+      <section class="tab-view" id="view-targets" aria-label="Objectifs, dettes et import/export Excel">
+        <!-- Carte Synthèse Targets -->
+        <div class="hero-card targets-hero">
+          <div class="hero-top">
+            <span class="hero-eyebrow" data-i18n="targetsTotalLabel">Objectif total (Targets)</span>
+            <button type="button" class="status-chip chip-action" id="btnAddTarget" data-i18n="btnAddTarget">+ Objectif</button>
+          </div>
+          <div class="hero-amount" id="targetsTotalAmount">0 <span class="currency">MAD</span></div>
+
+          <div class="hero-progress-wrap">
+            <div class="hero-progress-head">
+              <span data-i18n="targetsGlobalProgress">Avancement global</span>
+              <strong id="targetsOverallPct">0 %</strong>
+            </div>
+            <div class="hero-progress-track">
+              <div class="hero-progress-fill targets-progress-fill" id="targetsOverallBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hero-subrow">
+            <div class="hero-subitem">
+              <span class="sub-label" data-i18n="targetsSavedGlobal">Épargne globale</span>
+              <span class="sub-val positive" id="targetsSavedTotal">0 MAD</span>
+            </div>
+            <div class="hero-divider"></div>
+            <div class="hero-subitem">
+              <span class="sub-label" data-i18n="targetsUnallocated">Non affectée</span>
+              <span class="sub-val" id="targetsUnallocated">0 MAD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Liste des projets (Targets) -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="targetsProjectsTitle">Mes projets d'épargne</h2>
+              <p class="panel-subtitle" data-i18n="targetsProjectsSub">Affectez votre épargne à chaque projet</p>
+            </div>
+          </div>
+          <ul class="target-list" id="targetList"></ul>
+        </section>
+
+        <!-- Dettes & Créances (fidèle à finance.xlsx) -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="debtsTitle">Dettes & Créances</h2>
+              <p class="panel-subtitle" data-i18n="debtsSub">Calcul automatique sur les postes Crédit / Leasing / Créance</p>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="mini-stat-box is-debt">
+              <span class="mini-stat-label" data-i18n="labelDebts">Dettes / Crédits</span>
+              <strong class="mini-stat-val text-danger" id="totalDebtsVal">0 MAD</strong>
+            </div>
+            <div class="mini-stat-box is-rec">
+              <span class="mini-stat-label" data-i18n="labelReceivables">Créances</span>
+              <strong class="mini-stat-val text-success" id="totalReceivablesVal">0 MAD</strong>
+            </div>
+          </div>
+          <ul class="debt-detail-list" id="debtDetailList"></ul>
+        </section>
+
+        <!-- Import / Export Excel (.xlsx) & CSV hors ligne -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-i18n="excelIoTitle">Données Excel & CSV</h2>
+              <p class="panel-subtitle" data-i18n="excelIoSub">Compatible finance.xlsx · 100 % hors ligne</p>
+            </div>
+          </div>
+
+          <div class="import-mode-row">
+            <span class="pref-label" data-i18n="importModeLabel">Mode d'import :</span>
+            <div class="segmented-mini" role="radiogroup" aria-label="Mode d'importation">
+              <button type="button" class="seg-btn active" data-import-mode="merge" data-i18n="importMerge">Fusionner</button>
+              <button type="button" class="seg-btn" data-import-mode="replace" data-i18n="importReplace">Remplacer</button>
+            </div>
+          </div>
+
+          <div class="io-actions">
+            <label class="btn-primary btn-full io-file-btn">
+              <span data-i18n="btnImportExcel">📥 Importer un fichier Excel / CSV</span>
+              <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" hidden />
+            </label>
+            <div class="field-row-2">
+              <button type="button" class="btn-bio btn-full" id="btnExportXlsx" data-i18n="btnExportXlsx">📤 Excel (.xlsx)</button>
+              <button type="button" class="btn-bio btn-full" id="btnExportCsv" data-i18n="btnExportCsv">📄 CSV (.csv)</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar with Central FAB -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" data-tab="dashboard" aria-current="page">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+          <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </svg>
+        <span data-i18n="navHome">Accueil</span>
+      </button>
+
+      <button class="nav-item" data-tab="history">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span data-i18n="navHistory">Historique</span>
+      </button>
+
+      <div class="fab-slot">
+        <button class="fab-btn" id="fabAdd" aria-label="Ajouter une opération">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="nav-item" data-tab="categories">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+        <span data-i18n="navPostes">Postes</span>
+      </button>
+
+      <button class="nav-item" data-tab="targets">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span data-i18n="navTargets">Objectifs</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet : Paramètres, Rapports & Sécurité -->
+    <div class="sheet-backdrop" id="securitySheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="securitySheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2 id="securitySheetTitle" data-i18n="settingsTitle">Paramètres & Sécurité</h2>
+          <button class="icon-btn-sm" id="closeSecuritySheet" aria-label="Fermer">✕</button>
+        </div>
+
+        <div class="security-account-pill">
+          <div>
+            <span data-i18n="connectedAs">Connecté en tant que</span>
+            <small class="account-email-sub" id="secEmail">—</small>
+          </div>
+          <strong id="secUsername">—</strong>
+        </div>
+
+        <!-- Profil (Nom, Prénom & Devise) -->
+        <form class="report-pref-box" id="profileForm" novalidate>
+          <strong data-i18n="profileSection">Mon profil</strong>
+          <div class="field-group">
+            <label for="profFullName" data-i18n="labelFullName">Nom et prénom</label>
+            <input type="text" id="profFullName" autocomplete="name" placeholder="Ex : Amine Benali" required />
+          </div>
+          <div class="field-row-inline">
+            <select id="profCurrency" class="field-select" aria-label="Devise">
+              <option value="MAD">MAD (DH)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CAD">CAD ($)</option>
+              <option value="CHF">CHF</option>
+              <option value="TND">TND</option>
+              <option value="DZD">DZD</option>
+            </select>
+            <button type="submit" class="btn-outline-sm" data-i18n="btnSaveShort">Enregistrer</button>
+          </div>
+        </form>
+
+        <!-- Apparence (Clair / Sombre) & Langue -->
+        <div class="report-pref-box">
+          <strong data-i18n="appearanceSection">Apparence & Langue</strong>
+          <div class="choice-pills-2">
+            <button type="button" class="choice-pill active" data-theme-choice="light" data-i18n="themeLight">☀️ Clair</button>
+            <button type="button" class="choice-pill" data-theme-choice="dark" data-i18n="themeDark">🌙 Sombre</button>
+          </div>
+          <select class="field-select" data-lang-select aria-label="Choisir la langue"></select>
+          <button type="button" class="link-btn-xs align-start" id="btnOpenLangPacksFromSettings" data-i18n="btnMoreLangs">+ Télécharger d'autres langues</button>
+        </div>
+
+        <!-- Préférences de rapports par e-mail -->
+        <form class="report-pref-box" id="reportPrefForm" novalidate>
+          <div class="report-pref-head">
+            <strong data-i18n="reportsPrefTitle">Rapports brefs par e-mail</strong>
+            <button type="button" class="link-btn-xs" id="btnPreviewReport" data-i18n="btnPreviewSend">Aperçu & Envoyer →</button>
+          </div>
+          <div class="field-group">
+            <label for="prefEmail" data-i18n="labelEmail">Adresse e-mail</label>
+            <input type="email" id="prefEmail" autocomplete="email" placeholder="votre@email.com" required />
+          </div>
+          <div class="field-row-inline">
+            <select id="prefReportFreq" class="field-select" aria-label="Fréquence des rapports">
+              <option value="weekly" data-i18n="freqWeeklyLong">Hebdomadaire (chaque semaine)</option>
+              <option value="monthly" data-i18n="freqMonthlyLong">Mensuel (chaque mois)</option>
+              <option value="quarterly" data-i18n="freqQuarterlyLong">Trimestriel (chaque trimestre)</option>
+              <option value="none" data-i18n="autoLockOff">Désactivé</option>
+            </select>
+            <button type="submit" class="btn-outline-sm" data-i18n="btnSaveShort">Enregistrer</button>
+          </div>
+        </form>
+
+        <div class="security-row">
+          <div class="security-row-info">
+            <strong data-i18n="bioRowTitle">Empreinte digitale</strong>
+            <small id="secBioDesc">Déverrouiller Portefolio avec l'empreinte du téléphone</small>
+          </div>
+          <button type="button" class="btn-outline-sm" id="btnToggleBio">Activer</button>
+        </div>
+
+        <div class="security-row security-row-neutral">
+          <div class="security-row-info">
+            <strong data-i18n="autoLockTitle">Verrouillage automatique</strong>
+            <small data-i18n="autoLockDesc">Verrouiller après inactivité ou mise en veille</small>
+          </div>
+          <select id="autoLockSelect" class="select-sm" aria-label="Délai de verrouillage automatique">
+            <option value="1">1 min</option>
+            <option value="2" selected>2 min</option>
+            <option value="5">5 min</option>
+            <option value="15">15 min</option>
+            <option value="0" data-i18n="autoLockOff">Désactivé</option>
+          </select>
+        </div>
+
+        <form class="security-pass-form" id="changePassForm" novalidate>
+          <h3 data-i18n="changePassTitle">Modifier le mot de passe</h3>
+          <div class="field-group">
+            <label for="curPass" data-i18n="labelCurPass">Mot de passe actuel</label>
+            <input type="password" id="curPass" autocomplete="current-password" required />
+          </div>
+          <div class="field-group">
+            <label for="newPass" data-i18n="labelNewPass">Nouveau mot de passe</label>
+            <input type="password" id="newPass" autocomplete="new-password" data-i18n-placeholder="phNewPassword" placeholder="Minimum 4 caractères" required />
+          </div>
+          <div class="auth-error" id="changePassError" role="alert" hidden></div>
+          <button type="submit" class="btn-primary btn-full" data-i18n="btnUpdatePass">Mettre à jour le mot de passe</button>
+        </form>
+
+        <button type="button" class="btn-danger-soft btn-full" id="btnSheetLock" data-i18n="btnLockSwitch">Verrouiller / Changer d'utilisateur</button>
+        <button type="button" class="link-btn-muted" id="btnResetAccount" data-i18n="btnDeleteAccount">Supprimer ce compte</button>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet : Ajout / Modification rapide d'une opération -->
+    <div class="sheet-backdrop" id="txSheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="txSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2 id="txSheetTitle" data-i18n="txNewTitle">Nouvelle opération</h2>
+          <button class="icon-btn-sm" id="closeTxSheet" aria-label="Fermer">✕</button>
+        </div>
+
+        <form id="txForm" class="tx-form" novalidate>
+          <input type="hidden" id="txId" />
+
+          <!-- Catégorie (3 pilules) -->
+          <div class="field-group">
+            <label data-i18n="labelCategory">Catégorie</label>
+            <div class="cat-pills" id="txCatPills" role="radiogroup" aria-label="Catégorie">
+              <button type="button" class="cat-pill active" data-cat-value="Dépenses fixes" data-i18n="catFixedShort">Fixes</button>
+              <button type="button" class="cat-pill" data-cat-value="Dépenses variables" data-i18n="catVariableShort">Variables</button>
+              <button type="button" class="cat-pill" data-cat-value="Revenus" data-i18n="catIncomeShort">Revenus</button>
+            </div>
+          </div>
+
+          <!-- Montant & Date côte à côte -->
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="txAmount" data-i18n="labelAmount">Montant (MAD)</label>
+              <input type="number" id="txAmount" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required />
+            </div>
+            <div class="field-group">
+              <label for="txDate" data-i18n="labelDate">Date</label>
+              <input type="date" id="txDate" required />
+            </div>
+          </div>
+
+          <!-- Poste en cascade + ajout rapide à la volée -->
+          <div class="field-group">
+            <div class="label-row">
+              <label for="txPoste" data-i18n="labelPoste">Poste</label>
+              <button type="button" class="link-btn-xs" id="btnQuickNewPoste" data-i18n="btnQuickPoste">+ Nouveau poste</button>
+            </div>
+            <select id="txPoste" class="field-select" required></select>
+            <div class="quick-poste-box" id="quickPosteBox" hidden>
+              <input type="text" id="quickPosteInput" data-i18n-placeholder="phQuickPoste" placeholder="Nom du nouveau poste..." />
+              <button type="button" class="btn-outline-sm" id="btnConfirmQuickPoste" data-i18n="btnCreateShort">Créer</button>
+            </div>
+          </div>
+
+          <!-- Libellé -->
+          <div class="field-group">
+            <label for="txLabel" data-i18n="labelDetails">Libellé / Détail</label>
+            <input type="text" id="txLabel" data-i18n-placeholder="phDetails" placeholder="Ex : Facture novembre, Marjane..." />
+          </div>
+
+          <!-- Statut Payé / À payer -->
+          <div class="field-group">
+            <label data-i18n="labelStatus">Statut</label>
+            <div class="status-pills" id="txStatusPills" role="radiogroup" aria-label="Statut de paiement">
+              <button type="button" class="status-pill active" data-status-value="paye" id="statusPillPaid" data-i18n="statusPaid">✓ Payé</button>
+              <button type="button" class="status-pill" data-status-value="a_payer" id="statusPillDue" data-i18n="statusDue">⏳ À payer</button>
+            </div>
+          </div>
+
+          <div class="auth-error" id="txError" role="alert" hidden></div>
+
+          <button type="submit" class="btn-primary btn-full" id="btnSubmitTx" data-i18n="btnSaveTx">Enregistrer l'opération</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet : Aperçu & Envoi du Rapport Financier Bref -->
+    <div class="sheet-backdrop" id="reportSheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="reportSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <h2 id="reportSheetTitle">Rapport financier bref</h2>
+            <p class="panel-subtitle" id="reportSheetSub">—</p>
+          </div>
+          <button class="icon-btn-sm" id="closeReportSheet" aria-label="Fermer">✕</button>
+        </div>
+
+        <div class="cat-tabs" role="tablist" aria-label="Période du rapport">
+          <button type="button" class="cat-tab" data-report-tab="weekly" data-i18n="reportTabWeek">Semaine</button>
+          <button type="button" class="cat-tab active" data-report-tab="monthly" data-i18n="reportTabMonth">Mois</button>
+          <button type="button" class="cat-tab" data-report-tab="quarterly" data-i18n="reportTabQuarter">Trimestre</button>
+        </div>
+
+        <div class="report-summary-card" id="reportSummaryBody"></div>
+
+        <p class="report-recipient-note" id="reportRecipientNote"></p>
+
+        <div class="report-actions">
+          <button type="button" class="btn-primary btn-full" id="btnSendReportMail" data-i18n="btnSendMail">✉️ Envoyer par e-mail</button>
+          <button type="button" class="btn-bio btn-full" id="btnCopyReport" data-i18n="btnCopyShare">📋 Copier / Partager le rapport</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet : Ajouter / Modifier un Objectif (Target) -->
+    <div class="sheet-backdrop" id="targetSheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="targetSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2 id="targetSheetTitle" data-i18n="targetNewTitle">Nouvel objectif</h2>
+          <button class="icon-btn-sm" id="closeTargetSheet" aria-label="Fermer">✕</button>
+        </div>
+
+        <form id="targetForm" class="tx-form" novalidate>
+          <input type="hidden" id="targetId" />
+          <div class="field-group">
+            <label for="targetName" data-i18n="labelTargetName">Nom du projet</label>
+            <input type="text" id="targetName" placeholder="Ex : Voiture, Voyage, Dar..." required />
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="targetAmount" data-i18n="labelTargetAmount">Montant cible</label>
+              <input type="number" id="targetAmount" inputmode="decimal" step="1" min="1" placeholder="60000" required />
+            </div>
+            <div class="field-group">
+              <label for="targetSaved" data-i18n="labelTargetSaved">Déjà épargné</label>
+              <input type="number" id="targetSaved" inputmode="decimal" step="1" min="0" placeholder="0" />
+            </div>
+          </div>
+          <div class="auth-error" id="targetError" role="alert" hidden></div>
+          <button type="submit" class="btn-primary btn-full" id="btnSubmitTarget" data-i18n="btnSaveTarget">Enregistrer l'objectif</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/excel-io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
